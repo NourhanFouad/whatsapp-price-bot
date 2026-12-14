@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Price list{% endblock %}
+{% block content %}
+<h1>Price list</h1>
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv,.xlsx,.xlsm" required>
+    <button type="submit">Import</button>
+  </form>
+  <p class="muted">CSV or Excel. Columns are matched by name (name / name_ar / price / sku /
+    unit / category / aliases, English or Arabic). Importing a new file replaces the old list.</p>
+  {% if last %}
+  <p class="muted">Last import: {{ last['filename'] }} &middot; {{ last['rows_imported'] }} products,
+    {{ last['rows_skipped'] }} skipped &middot; {{ last['imported_at'] }}</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>{{ products|length }} products</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Arabic</th><th>Price</th><th>Unit</th><th>Category</th><th>Code</th></tr></thead>
+    <tbody>
+    {% for p in products %}
+      <tr>
+        <td>{{ p['name_en'] }}</td>
+        <td dir="rtl">{{ p['name_ar'] }}</td>
+        <td>{{ "%.2f"|format(p['price_cents'] / 100) }} {{ p['currency'] }}</td>
+        <td>{{ p['unit'] }}</td>
+        <td>{{ p['category'] }}</td>
+        <td>{{ p['sku'] }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">Nothing imported yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

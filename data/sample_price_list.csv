@@ -1,0 +1,10 @@
+sku,name_en,name_ar,aliases,price,currency,unit,category
+COF-001,Coffee Beans 1kg,بن محمص ١ كيلو,beans|coffee|بن,450.00,EGP,kg,Drinks
+COF-002,Turkish Coffee 250g,بن تركي ٢٥٠ جرام,turkish|تركي,120.00,EGP,pack,Drinks
+TEA-010,Black Tea 500g,شاي اسود ٥٠٠ جرام,tea|شاي,95.50,EGP,pack,Drinks
+DAI-020,Full Cream Milk 1L,لبن كامل الدسم ١ لتر,milk|لبن|حليب,42.00,EGP,litre,Dairy
+DAI-021,White Cheese 500g,جبنة بيضاء ٥٠٠ جرام,cheese|جبنة,110.00,EGP,pack,Dairy
+BAK-030,Sourdough Bread,عيش ساوردو,bread|عيش|خبز,35.00,EGP,loaf,Bakery
+BAK-031,Whole Wheat Bread,عيش سن,whole wheat|سن|قمح,28.00,EGP,loaf,Bakery
+OIL-040,Olive Oil 750ml,زيت زيتون ٧٥٠ مل,olive oil|زيت,320.00,EGP,bottle,Pantry
+RCE-050,Egyptian Rice 1kg,رز مصري ١ كيلو,rice|رز,55.00,EGP,kg,Pantry

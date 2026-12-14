@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Simulator{% endblock %}
+{% block content %}
+<div class="phone">
+  <div class="chat-head">
+    <div class="avatar">NF</div>
+    <div>
+      <strong>Nour Fresh Market</strong>
+      <div class="muted" style="color:#d9fdd3">online &middot; replies from the price list</div>
+    </div>
+  </div>
+  <div class="chat-body" id="chat"></div>
+  <div class="chat-input">
+    <input id="text" placeholder="Type a message" autocomplete="off">
+    <button id="send" title="Send">&#10148;</button>
+  </div>
+</div>
+<div class="quick">
+  <button data-text="Hello">Hello</button>
+  <button data-text="How much is the coffee beans?">Price question</button>
+  <button data-text="بكام البن التركي؟">سؤال بالعربي</button>
+  <button data-text="do you have saffron?">Unknown product</button>
+  <button data-text="send me the price list">Price list file</button>
+</div>
+<p class="muted">This page calls the same reply pipeline as the WhatsApp webhook. No Meta credentials needed.</p>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("text");
+
+function bubble(message) {
+  const row = document.createElement("div");
+  row.className = "row " + (message.direction === "out" ? "out" : "in");
+  const bubble = document.createElement("div");
+  bubble.className = "bubble" + (message.kind === "document" ? " doc" : "");
+  if (message.kind === "document") {
+    const icon = document.createElement("div");
+    icon.className = "doc-icon";
+    icon.textContent = "CSV";
+    bubble.appendChild(icon);
+  }
+  const text = document.createElement("div");
+  text.textContent = message.body;
+  bubble.appendChild(text);
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  meta.textContent = message.direction === "out" ? "delivered ✓✓" : "received";
+  bubble.appendChild(meta);
+  row.appendChild(bubble);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function render(messages) {
+  chat.innerHTML = "";
+  messages.forEach(bubble);
+}
+
+async function load() {
+  const response = await fetch("/simulator/messages");
+  const data = await response.json();
+  render(data.messages);
+}
+
+async function send(text) {
+  if (!text.trim()) return;
+  input.value = "";
+  const response = await fetch("/simulator/messages", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text}),
+  });
+  const data = await response.json();
+  render(data.messages);
+}
+
+document.getElementById("send").addEventListener("click", () => send(input.value));
+input.addEventListener("keydown", (event) => { if (event.key === "Enter") send(input.value); });
+document.querySelectorAll(".quick button").forEach((button) => {
+  button.addEventListener("click", () => send(button.dataset.text));
+});
+load();
+</script>
+{% endblock %}

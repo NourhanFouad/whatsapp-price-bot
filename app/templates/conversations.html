@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Conversations{% endblock %}
+{% block content %}
+<h1>Conversations</h1>
+<div class="card">
+  <table>
+    <thead><tr><th>WhatsApp id</th><th>Name</th><th>Messages</th><th>Last message</th></tr></thead>
+    <tbody>
+    {% for c in conversations %}
+      <tr>
+        <td>{{ c['wa_id'] }}</td>
+        <td>{{ c['display_name'] }}</td>
+        <td>{{ c['message_count'] }}</td>
+        <td>{{ c['last_message_at'] or '-' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">No conversations yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
