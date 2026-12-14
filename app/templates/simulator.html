@@ -28,6 +28,10 @@
 const chat = document.getElementById("chat");
 const input = document.getElementById("text");
 
+function escapeHtml(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 function bubble(message) {
   const row = document.createElement("div");
   row.className = "row " + (message.direction === "out" ? "out" : "in");
@@ -40,7 +44,9 @@ function bubble(message) {
     bubble.appendChild(icon);
   }
   const text = document.createElement("div");
-  text.textContent = message.body;
+  text.dir = "auto";
+  // WhatsApp uses *bold* in message bodies; render it the way the phone does.
+  text.innerHTML = escapeHtml(message.body).replace(/\*(.+?)\*/g, "<strong>$1</strong>");
   bubble.appendChild(text);
   const meta = document.createElement("span");
   meta.className = "meta";

@@ -67,17 +67,24 @@ def detect(text):
         return {"intent": "price", "query": _strip_price_words(raw)}
 
     # No price word: still try it as a product name, that is how people type.
-    return {"intent": "price", "query": raw}
+    return {"intent": "price", "query": _strip_price_words(raw)}
+
+
+QUESTION_FILLER = {
+    "do you have", "do you sell", "have you got", "is there", "are there", "i want",
+    "i need", "can i get", "any", "got any", "هل عندكم", "عندكم", "فيه", "في عندكم",
+}
 
 
 def _strip_price_words(text):
-    """'how much is the coffee' -> 'coffee'."""
+    """'how much is the coffee' -> 'coffee', 'do you have saffron' -> 'saffron'."""
     cleaned = text
-    for phrase in sorted(PRICE_HINTS | {"is", "the", "of", "please", "لو سمحت"}, key=len, reverse=True):
-        cleaned = re.sub(re.escape(phrase), " ", cleaned, flags=re.IGNORECASE)
-    for phrase in ("كام", "بكام", "سعر", "من فضلك"):
-        cleaned = cleaned.replace(phrase, " ")
-    return re.sub(r"\s+", " ", cleaned).strip(" ?.!،") or text
+    fillers = PRICE_HINTS | QUESTION_FILLER | {"is", "the", "of", "please", "لو سمحت", "كام", "بكام"}
+    for phrase in sorted(fillers, key=len, reverse=True):
+        # Whole words only: stripping "of" must not turn "coffee" into "c fee".
+        pattern = r"(?<![A-Za-z\u0600-\u06FF])" + re.escape(phrase) + r"(?![A-Za-z\u0600-\u06FF])"
+        cleaned = re.sub(pattern, " ", cleaned, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", cleaned).strip(" ?.!،؟") or text
 
 
 def format_price(product):
@@ -103,7 +110,7 @@ def compose(text, products, price_list=None):
             {
                 "kind": "text",
                 "body": (
-                    "Hello! 👋 Welcome to *Nour Fresh Market*.\n"
+                    "Hello! Welcome to *Nour Fresh Market*.\n"
                     "Send a product name to get its price, or send *list* and I will send "
                     "you the full price list."
                 ),
